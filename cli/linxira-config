@@ -4,7 +4,7 @@
 
 set -euo pipefail
 
-VERSION="2.6.6"
+VERSION="2.6.7"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CATALOG_PATH="${LINXIRA_CATALOG_PATH:-/usr/share/linxira/catalog/catalog-v3.json}"
 CATALOG_STATE_PATH="${LINXIRA_CATALOG_STATE_PATH:-/var/lib/linxira/catalog/state-v1.json}"
@@ -1674,7 +1674,7 @@ ssh_effective_config() {
 }
 
 ssh_status() {
-    local active=inactive enabled=disabled port root_login password_auth ip
+    local active=inactive enabled=disabled port root_login password_auth ip user
     systemctl is-active --quiet sshd 2>/dev/null && active=active
     enabled=$(systemctl is-enabled sshd 2>/dev/null || true)
     enabled=${enabled:-disabled}
@@ -1682,6 +1682,7 @@ ssh_status() {
     root_login=$(ssh_effective_config permitrootlogin)
     password_auth=$(ssh_effective_config passwordauthentication)
     ip=$(hostname -I 2>/dev/null | awk '{print $1}' 2>/dev/null) || true
+    user="${SUDO_USER:-$(whoami)}"
     if [ "${SSH_STATUS_JSON:-}" = "1" ]; then
         jq -nc --arg state "$active" --arg startup "$enabled" --argjson port "$port" \
             --arg root_login "$root_login" --arg password_auth "$password_auth" \
@@ -1697,7 +1698,7 @@ ssh_status() {
     printf '  %-24s %s\n' "Port:" "$port"
     printf '  %-24s %s\n' "Root login:" "$root_login"
     printf '  %-24s %s\n' "Password authentication:" "$password_auth"
-    [[ $active != active ]] || printf '  %-24s ssh user@%s -p %s\n' "Connect:" "${ip:-<ip>}" "$port"
+    [[ $active != active ]] || printf '  %-24s ssh %s@%s -p %s\n' "Connect:" "$user" "${ip:-<ip>}" "$port"
 }
 
 ssh_manage() {

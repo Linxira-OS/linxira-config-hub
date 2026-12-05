@@ -95,6 +95,13 @@ class CatalogContractTests(unittest.TestCase):
         self.assertIn("password) ssh_password_manage", script)
         self.assertNotIn("99-linxira-hardening.conf", script)
 
+    def test_ssh_status_prints_the_real_login_user(self):
+        script = CLI.read_text(encoding="utf-8")
+        status = script.split("ssh_status()", 1)[1].split("\n}\n", 1)[0]
+        self.assertNotIn("ssh user@", status)
+        self.assertIn('user="${SUDO_USER:-$(whoami)}"', status)
+        self.assertIn('ssh %s@%s -p %s', status)
+
     def test_ssh_on_preserves_an_existing_key_only_policy(self):
         script = CLI.read_text(encoding="utf-8")
         ssh_on = script.split("ssh_on()", 1)[1].split("\n}\n", 1)[0]
