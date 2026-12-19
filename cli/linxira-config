@@ -858,7 +858,7 @@ env_manage() {
             [[ "$key" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]] || error "invalid KEY: $key"
             [ -n "$3" ] || error "Use: linxira-config env set <KEY> <VALUE>"
             require_root
-            install -d /etc/profile.d
+            install -d "$(dirname "$ENV_FILE")"
             touch "$ENV_FILE" && chmod 644 "$ENV_FILE"
             value=${value//\'/\'\\\'\'}
             if grep -qE "^export ${key}=" "$ENV_FILE"; then
