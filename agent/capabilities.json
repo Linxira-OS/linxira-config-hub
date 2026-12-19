@@ -279,6 +279,32 @@
       "requires": [
         "linxira-component-manager"
       ]
+    },
+    {
+      "id": "agent.workspaces",
+      "summary": "Show fixed agent workspace paths (system, debug) and whether they exist.",
+      "argv": [
+        "linxira-config",
+        "agent",
+        "status",
+        "--json"
+      ],
+      "privilege": "none",
+      "mutating": false,
+      "output": "json"
+    },
+    {
+      "id": "agent.system.open",
+      "summary": "User-triggered agent launch for the Linxira system workspace.",
+      "argv": [
+        "linxira-config",
+        "agent",
+        "open",
+        "system"
+      ],
+      "privilege": "none",
+      "mutating": false,
+      "output": "text"
     }
   ],
   "welcomeGroups": [

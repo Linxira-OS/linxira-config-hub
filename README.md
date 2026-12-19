@@ -341,6 +341,30 @@ linxira-config workspace-guard handbook        # AI-readable handbook manifest
 
 日常操作位于 `linxira-components guard`（`status`/`list` 只读，`snapshot`/`restore` 需经过 Polkit 提示）。恢复总是写入新目录，从不覆盖活动工作区。
 
+## Agent workspaces
+
+Two fixed workspaces live under `$HOME/Linxira`:
+
+- `system` (`~/Linxira/system`) — owned by this CLI; for user-approved system
+  inspection and changes. `linxira-config agent open system` creates the
+  workspace and launches `zetacode --cwd ~/Linxira/system --session-dir
+  ~/Linxira/system/.zeta/sessions` in the user's terminal session. It is
+  explicit, user-triggered, and never elevates privileges.
+- `debug` (`~/Linxira/debug`) — owned by `linxira-crash-watch`; this CLI only
+  reports its path and delegates `agent open debug` to `linxira-crash open`.
+
+```console
+linxira-config agent status              # both fixed workspaces
+linxira-config agent status --json       # machine-readable paths + existence
+linxira-config agent open system         # launch zetacode (spends tokens)
+linxira-config agent open system --dry-run
+linxira-config agent open debug          # delegate to linxira-crash open
+```
+
+Zeta has no Linxira-imposed sandbox; it runs as the current user with normal
+permissions. Root-requiring configuration still goes through the documented
+privileged commands, authenticated by the user in a terminal.
+
 ## 运行时契约
 
 - Bash

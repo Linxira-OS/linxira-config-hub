@@ -6,7 +6,7 @@
 
 ## 职责与边界
 
-- **负责**:受支持的界面 `cli/linxira-config`(bash),提供来源/运行时/SSH/网络/受控配置管理;catalog 只读查询;`headless` 桌面⇄服务器切换;`env` 管理 `/etc/profile.d/linxira-env.sh`(root 0644);`mirror`(Arch/npm/PyPI/AUR/Go/显式启用的 Flatpak 远端);`tui`(纯 bash 菜单);`workspace-guard`(工作区守护配置与状态)。
+- **负责**:受支持的界面 `cli/linxira-config`(bash),提供来源/运行时/SSH/网络/受控配置管理;catalog 只读查询;`headless` 桌面⇄服务器切换;`env` 管理 `/etc/profile.d/linxira-env.sh`(root 0644);`mirror`(Arch/npm/PyPI/AUR/Go/显式启用的 Flatpak 远端);`tui`(纯 bash 菜单);`workspace-guard`(工作区守护配置与状态);`agent`(固定 agent 工作区 `system`/`debug` 的查询与显式打开入口,`system` 工作区归属本仓)。
 - **拥有诊断与设置入口**:只读诊断、状态查询与设置入口在本仓。
 - **不负责软件管理与安装**:通用软件管理归 Shelly;策展应用安装归 Quick System Software Setup 及其 `linxira-components` 后端。本仓**不含软件中心实现、不暴露软件安装命令**;`linxira-config install <pkg>` 入口被拒绝。
 - `stack` 只是到 `linxira-component-manager` 的**显式转发桥**(plan → confirm → apply);安装逻辑单源于 `linxira-components`;`workspace-guard` 的日常操作在 `linxira-components guard`。
@@ -48,3 +48,4 @@ python -m compileall -q src
 - Flatpak 远端默认禁用,`mirror flatpak set flathub` 是显式 opt-in;Conda 仅限 Miniforge 的 `conda-forge` / `bioconda`,拒绝通用 Conda 与 Anaconda `defaults`。
 - 需要 root 的操作(`ssh on`、`headless on now`、`workspace-guard enable`)按既有交互确认;`on now` 会终止桌面会话、丢失未保存数据——不得静默执行。
 - 不得新增直连软件安装路径;提权只走 `linxira-components` + polkit。
+- `agent open` 必须由用户显式触发,只创建/打开 `$HOME/Linxira/{system,debug}` 并启动 `zetacode`,不得自动运行、不得提权;`debug` 工作区归 `linxira-crash-watch`,本仓只报告路径或转发 `linxira-crash open`。

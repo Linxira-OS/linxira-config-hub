@@ -36,6 +36,11 @@ This skill: `/usr/share/linxira/agent/skills/linxira-config/SKILL.md`.
    the service. Do not retry a destructive command blindly.
 6. **JSON first** when a command supports `--json`; parse it instead of scraping
    human text.
+7. **Opening a workspace or agent is explicit user-triggered.** Never launch
+   `linxira-config agent open ...` on your own initiative; the user asks for
+   it. Never assume root: Zeta and the agent run as the user with normal
+   permissions. The `system` workspace is for user-approved system inspection
+   and changes; the `debug` workspace belongs to `linxira-crash-watch`.
 
 ## Common read-only examples
 
@@ -66,6 +71,34 @@ sudo linxira-config security ufw allow 22
 `ssh harden` refuses without a valid `authorized_keys` entry. It changes the
 managed `10-linxira.conf`, validates with `sshd -t`, and reloads sshd. Keep an
 existing session open until a new key-only login succeeds.
+
+## Agent workspaces
+
+Two fixed workspaces live under `$HOME/Linxira`:
+
+- `system` — `$HOME/Linxira/system`, owned by `linxira-config-hub`. Inspect
+  and change system settings only with explicit user approval. Root operations
+  are authenticated by the user in a terminal; never store or echo passwords.
+  Do not touch files outside the workspace unless the user asks.
+- `debug` — `$HOME/Linxira/debug`, owned by `linxira-crash-watch`. Used to
+  repair system/crash issues. `linxira-config` only reports its path and
+  delegates `agent open debug` to `linxira-crash open`.
+
+```bash
+linxira-config agent status            # human-readable workspace state
+linxira-config agent status --json     # {"workspaces":{"system":...,"debug":...}}
+linxira-config agent open system       # open system workspace in zetacode
+linxira-config agent open system --dry-run
+linxira-config agent open debug        # delegates to linxira-crash open
+```
+
+Opening a workspace or agent is an explicit user-triggered action; never do it
+on your own. `--dry-run` prints the launch argv without requiring `zetacode`.
+The system workspace prompt instructs the agent to read facts first, use
+`/usr/share/linxira/agent/skills/linxira-config/SKILL.md` and
+`linxira-config capabilities --json`, explain its plan and get explicit user
+consent before changes, and avoid files outside the workspace unless asked.
+Zeta runs as the user with normal permissions; do not assume it is sandboxed.
 
 ## Scope boundaries
 
