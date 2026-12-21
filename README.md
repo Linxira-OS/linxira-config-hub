@@ -88,7 +88,7 @@ sshd. Re-enable passwords explicitly with
 
 Security notes: do not expose the machine to the public internet with password
 authentication enabled; keep the firewall on. See the full tutorial at
-<https://linxira-os.github.io/docs/remote-access/> (or `/zh/docs/remote-access/`).
+<https://linxira.github.io/docs/remote-access/> (or `/zh/docs/remote-access/`).
 
 ## Headless mode (desktop ⇄ server, runtime switch)
 
@@ -278,7 +278,7 @@ sudo linxira-config ssh harden
 需要重新允许密码时显式执行 `sudo linxira-config ssh password on --yes`。
 
 安全提示：不要在密码认证仍开启时把机器暴露到公网；保持防火墙开启。完整教程见
-<https://linxira-os.github.io/docs/remote-access/>（或 `/zh/docs/remote-access/`）。
+<https://linxira.github.io/docs/remote-access/>（或 `/zh/docs/remote-access/`）。
 
 ## 无头模式（桌面 ⇄ 服务器，运行时切换）
 
